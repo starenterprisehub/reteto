@@ -1,19 +1,16 @@
 version: 0.2
 
 phases:
-  install:
-    runtime-versions:
-      docker: 18
   pre_build:
     commands:
       - $(aws ecr get-login --no-include-email --region $AWS_DEFAULT_REGION)
   build:
     commands:
-      - docker build -t reteto .
-      - docker tag reteto:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/reteto:latest
-      - docker run -v $CODEBUILD_SRC_DIR:/reteto -w /reteto -t --rm reteto reteto
+      - docker build -t $REPO .
+      - docker tag $REPO:latest $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$REPO:latest
+      - docker run -v $CODEBUILD_SRC_DIR:/reteto -w /reteto -t --rm reteto reteto # this line is non-normative. Reteto tests itself locally.
   post_build:
     commands:
-      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/reteto:latest
+      - docker push $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/$REPO:latest
 artifacts:
   base-directory: target
